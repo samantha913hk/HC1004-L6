@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Digestive System Quiz Challenge</title>
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(to bottom right, #e0f7fa, #bbdefb);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            color: #333;
+        }
+        #quiz-container {
+            background-color: #ffffff;
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+            width: 90%;
+            max-width: 600px;
+            padding: 30px;
+            text-align: center;
+            box-sizing: border-box;
+        }
+        h1 {
+            color: #00796b;
+            margin-bottom: 20px;
+        }
+        .screen {
+            display: none;
+        }
+        #start-screen {
+            display: block;
+        }
+        button {
+            background-color: #00796b;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            margin-top: 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background-color 0.3s;
+        }
+        button:hover {
+            background-color: #004d40;
+        }
+        #timer {
+            font-size: 1.1em;
+            font-weight: bold;
+            margin: 15px 0;
+            color: #d32f2f;
+        }
+        #question {
+            font-size: 1.2em;
+            margin-bottom: 20px;
+            font-weight: bold;
+        }
+        #options button {
+            display: block;
+            width: 100%;
+            margin: 10px 0;
+            padding: 12px;
+            text-align: left;
+            background-color: #e0f2f1;
+            color: #00796b;
+            border: 1px solid #b2dfdb;
+            border-radius: 5px;
+        }
+        #options button:hover {
+            background-color: #b2dfdb;
+        }
+        #options button.correct {
+            background-color: #c8e6c9;
+            color: #2e7d32;
+            border-color: #a5d6a7;
+        }
+        #options button.incorrect {
+            background-color: #ffcdd2;
+            color: #c62828;
+            border-color: #ef9a9a;
+        }
+        #feedback {
+            margin: 15px 0;
+            font-weight: bold;
+            min-height: 24px;
+        }
+        #score {
+            font-size: 1.3em;
+            font-weight: bold;
+            margin: 20px 0;
+            color: #00796b;
+        }
+        #progress {
+            margin: 15px 0;
+            font-size: 0.9em;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+    <div id="quiz-container">
+        <!-- Start Screen -->
+        <div id="start-screen" class="screen">
+            <h1>Digestive System Quiz</h1>
+            <p>Test your knowledge of the human digestive system!</p>
+            <p>You will have <strong>60 seconds</strong> to answer each of the 15 questions.</p>
+            <p>Good luck!</p>
+            <button id="start-btn">Start Quiz</button>
+        </div>
+
+        <!-- Game Screen -->
+        <div id="game-screen" class="screen">
+            <div id="timer">Time Left: <span id="time">60</span>s</div>
+            <div id="progress">Question <span id="question-number">1</span> of 15</div>
+            <div id="question"></div>
+            <div id="options"></div>
+            <div id="feedback"></div>
+            <button id="next-btn" style="display: none;">Next Question</button>
+        </div>
+
+        <!-- End Screen -->
+        <div id="end-screen" class="screen">
+            <h1>Quiz Complete!</h1>
+            <div id="score">Your Score: <span id="final-score">0</span>/15</div>
+            <button id="restart-btn">Play Again</button>
+        </div>
+    </div>
+
+    <script>
+        // Question Pool - 15 MCQs on the Digestive System
+        const questionPool = [
+            {
+                question: "What is the primary function of the large intestine?",
+                options: ["Chemical digestion of proteins", "Absorption of water and electrolytes", "Production of bile", "Mechanical breakdown of fats"],
+                answer: 1
+            },
+            {
+                question: "Which of the following is NOT an accessory digestive organ?",
+                options: ["Liver", "Pancreas", "Stomach", "Salivary glands"],
+                answer: 2
+            },
+            {
+                question: "The process of swallowing is also known as:",
+                options: ["Peristalsis", "Segmentation", "Deglutition", "Mastication"],
+                answer: 2
+            },
+            {
+                question: "Where in the digestive system does the majority of nutrient absorption occur?",
+                options: ["Stomach", "Esophagus", "Large Intestine", "Small Intestine"],
+                answer: 3
+            },
+            {
+                question: "Which structure is responsible for preventing reflux of food from the stomach back into the esophagus?",
+                options: ["Pyloric Sphincter", "Ileocecal Valve", "Cardiac Sphincter", "Anal Sphincter"],
+                answer: 2
+            },
+            {
+                question: "What is the name of the rhythmic, wave-like contractions that propel food through the GI tract?",
+                options: ["Segmentation", "Churning", "Peristalsis", "Emulsification"],
+                answer: 2
+            },
+            {
+                question: "Which salivary gland is the largest and lies anterior to the ear?",
+                options: ["Sublingual Gland", "Submandibular Gland", "Parotid Gland", "Lingual Gland"],
+                answer: 2
+            },
+            {
+                question: "What is the name of the semi-fluid mass of partially digested food that leaves the stomach?",
+                options: ["Bolus", "Bile", "Chyme", "Feces"],
+                answer: 2
+            },
+            {
+                question: "Which cells in the gastric glands produce hydrochloric acid (HCl)?",
+                options: ["Chief Cells", "Mucous Neck Cells", "Parietal Cells", "G Cells"],
+                answer: 2
+            },
+            {
+                question: "Finger-like projections in the small intestine that greatly increase its surface area for absorption are called:",
+                options: ["Rugae", "Villi", "Microvilli", "Haustra"],
+                answer: 1
+            },
+            {
+                question: "The primary function of bile is to:",
+                options: ["Digest proteins", "Break down carbohydrates", "Emulsify fats", "Neutralize stomach acid"],
+                answer: 2
+            },
+            {
+                question: "Which part of the tooth is specialized for tearing and piercing food?",
+                options: ["Incisors", "Molars", "Premolars", "Cuspids (Canines)"],
+                answer: 3
+            },
+            {
+                question: "What is the main physiological purpose of the haustra in the large intestine?",
+                options: ["To secrete digestive enzymes", "To house gut bacteria", "To facilitate the absorption of nutrients", "To form pouches for mixing and moving contents"],
+                answer: 3
+            },
+            {
+                question: "The pancreas delivers its digestive secretions into the:",
+                options: ["Stomach", "Jejunum", "Ileum", "Duodenum"],
+                answer: 3
+            },
+            {
+                question: "The outermost layer of the GI tract, which is the visceral peritoneum, is called the:",
+                options: ["Mucosa", "Submucosa", "Muscularis Externa", "Serosa"],
+                answer: 3
+            }
+        ];
+
+        // DOM Elements
+        const startScreen = document.getElementById('start-screen');
+        const gameScreen = document.getElementById('game-screen');
+        const endScreen = document.getElementById('end-screen');
+        const startBtn = document.getElementById('start-btn');
+        const nextBtn = document.getElementById('next-btn');
+        const restartBtn = document.getElementById('restart-btn');
+        const questionElement = document.getElementById('question');
+        const optionsElement = document.getElementById('options');
+        const feedbackElement = document.getElementById('feedback');
+        const timerElement = document.getElementById('time');
+        const questionNumberElement = document.getElementById('question-number');
+        const finalScoreElement = document.getElementById('final-score');
+
+        // Game State Variables
+        let currentQuestions = [];
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let timer;
+        let timeLeft;
+
+        // Shuffle array function (Fisher-Yates algorithm)
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+
+        // Initialize and start the game
+        function startGame() {
+            // Shuffle the question pool and use all 15 questions
+            currentQuestions = shuffleArray([...questionPool]);
+            currentQuestionIndex = 0;
+            score = 0;
+            startScreen.style.display = 'none';
+            gameScreen.style.display = 'block';
+            endScreen.style.display = 'none';
+            showQuestion();
+        }
+
+        // Display the current question and start the timer
+        function showQuestion() {
+            resetState();
+            if (currentQuestionIndex < currentQuestions.length) {
+                const currentQuestion = currentQuestions[currentQuestionIndex];
+                questionNumberElement.textContent = currentQuestionIndex + 1;
+                questionElement.textContent = currentQuestion.question;
+
+                // Shuffle the options for the current question
+                const shuffledOptions = shuffleArray([...currentQuestion.options]);
+                shuffledOptions.forEach((option, index) => {
+                    const button = document.createElement('button');
+                    button.textContent = option;
+                    // Find the original index of this shuffled option to check correctness
+                    const originalIndex = currentQuestion.options.indexOf(option);
+                    button.dataset.originalIndex = originalIndex;
+                    button.addEventListener('click', () => selectAnswer(button, currentQuestion.answer));
+                    optionsElement.appendChild(button);
+                });
+
+                // Start the 60-second timer for this question
+                startTimer();
+            } else {
+                endGame();
+            }
+        }
+
+        // Start the 60-second countdown timer
+        function startTimer() {
+            timeLeft = 60;
+            timerElement.textContent = timeLeft;
+            clearInterval(timer); // Clear any existing timer
+            timer = setInterval(() => {
+                timeLeft--;
+                timerElement.textContent = timeLeft;
+                if (timeLeft <= 0) {
+                    clearInterval(timer);
+                    handleTimeUp();
+                }
+            }, 1000);
+        }
+
+        // Handle what happens when time runs out
+        function handleTimeUp() {
+            feedbackElement.textContent = "Time's up! The correct answer is highlighted.";
+            const correctIndex = currentQuestions[currentQuestionIndex].answer;
+            const options = optionsElement.children;
+            for (let button of options) {
+                button.disabled = true;
+                if (parseInt(button.dataset.originalIndex) === correctIndex) {
+                    button.classList.add('correct');
+                }
+            }
+            nextBtn.style.display = 'block';
+        }
+
+        // Reset the question state (clear options, feedback, hide next button)
+        function resetState() {
+            feedbackElement.textContent = '';
+            nextBtn.style.display = 'none';
+            while (optionsElement.firstChild) {
+                optionsElement.removeChild(optionsElement.firstChild);
+            }
+            clearInterval(timer);
+        }
+
+        // Handle when an answer is selected
+        function selectAnswer(selectedButton, correctAnswerIndex) {
+            clearInterval(timer); // Stop the timer
+            const selectedOriginalIndex = parseInt(selectedButton.dataset.originalIndex);
+            const options = optionsElement.children;
+
+            // Disable all buttons after selection
+            for (let button of options) {
+                button.disabled = true;
+                // Highlight correct answer
+                if (parseInt(button.dataset.originalIndex) === correctAnswerIndex) {
+                    button.classList.add('correct');
+                }
+            }
+
+            // Check if the selected answer is correct
+            if (selectedOriginalIndex === correctAnswerIndex) {
+                feedbackElement.textContent = "Correct!";
+                feedbackElement.style.color = '#2e7d32';
+                score++;
+            } else {
+                feedbackElement.textContent = "Incorrect.";
+                feedbackElement.style.color = '#c62828';
+                selectedButton.classList.add('incorrect');
+            }
+            nextBtn.style.display = 'block';
+        }
+
+        // Move to the next question or end the game
+        function nextQuestion() {
+            currentQuestionIndex++;
+            showQuestion();
+        }
+
+        // End the game and show the final score
+        function endGame() {
+            gameScreen.style.display = 'none';
+            endScreen.style.display = 'block';
+            finalScoreElement.textContent = score;
+        }
+
+        // Event Listeners for buttons
+        startBtn.addEventListener('click', startGame);
+        nextBtn.addEventListener('click', nextQuestion);
+        restartBtn.addEventListener('click', startGame);
+    </script>
+</body>
+</html>
